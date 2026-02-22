@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<script>(function(s){s.dataset.zone='10639831',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ગ્રાહક એપ - Digital Khata Pro</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap');
+        
+        * { font-family: 'Hind Vadodara', sans-serif; }
+        body { background-color: #f0f2f5; margin: 0; }
+        
+        .screen { display: none; min-height: 100vh; width: 100%; max-width: 450px; margin: 0 auto; background: white; }
+        .active-screen { display: flex !important; flex-direction: column; }
+        .kb-blue { background-color: #0052cc; }
+        
+        /* Login Tabs */
+        .login-tab { flex: 1; text-align: center; padding: 15px; font-weight: bold; color: #888; border-bottom: 2px solid #eee; cursor: pointer; }
+        .login-tab.active { color: #0052cc; border-bottom: 2px solid #0052cc; }
+        .input-box { width: 100%; padding: 15px; background: #f3f4f6; border-radius: 12px; border: 1px solid #eee; outline: none; font-weight: bold; font-size: 16px; margin-bottom: 15px; }
+        .input-box:focus { border-color: #0052cc; background: white; }
+
+        /* Cards */
+        .card-selected { border: 2.5px solid #0052cc !important; background-color: #f0f7ff !important; transform: scale(1.02); }
+        .modal-bg { backdrop-filter: blur(10px); background-color: rgba(0,0,0,0.6); }
+        .modal-content { animation: slideUp 0.4s ease-out; border-radius: 2rem 2rem 0 0; background: white; }
+        
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        
+        .txn-card { transition: all 0.2s; border: 1px solid #e5e7eb; cursor: pointer; border-radius: 1.5rem; margin-bottom: 0.75rem; background: white; }
+        .history-card { border: 1px solid #e5e7eb; border-radius: 1.5rem; margin-bottom: 0.75rem; background: white; cursor: default; }
+        
+        #toast { transition: all 0.3s; transform: translateY(100px); }
+        .toast-active { transform: translateY(-30px) !important; }
+        
+        .section-tab { display: flex; background: #f3f4f6; border-radius: 3rem; padding: 4px; margin-bottom: 20px; overflow-x: auto; }
+        .section-tab button { flex: 1; padding: 12px; border-radius: 3rem; font-weight: bold; font-size: 13px; transition: all 0.2s; white-space: nowrap; min-width: 80px;}
+        .section-tab button.active { background: #0052cc; color: white; box-shadow: 0 4px 10px rgba(0,82,204,0.3); }
+        .section-content { display: none; }
+        .section-content.active-section { display: block; }
+        
+        /* Product Cards */
+        .product-card { border-radius: 1rem; overflow: hidden; background: white; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: transform 0.2s; position: relative; }
+        .product-card:active { transform: scale(0.98); }
+        .product-img { width: 100%; height: 140px; object-fit: cover; }
+        .out-of-stock-overlay { position: absolute; inset: 0; background: rgba(255,255,255,0.7); display: flex; align-items: center; justify-content: center; z-index: 10; }
+        .out-of-stock-badge { background: #ef4444; color: white; padding: 5px 10px; border-radius: 8px; font-weight: bold; font-size: 12px; transform: rotate(-10deg); box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        
+        /* Status Badges */
+        .status-badge { font-size: 10px; padding: 3px 8px; border-radius: 12px; font-weight: bold; text-transform: uppercase; }
+        .status-pending { background: #fff7ed; color: #c2410c; }
+        .status-accepted { background: #eff6ff; color: #1d4ed8; }
+        .status-shipped { background: #fef08a; color: #854d0e; }
+        .status-delivered { background: #f0fdf4; color: #15803d; }
+
+        /* Bill Styles */
+        .bill-paper { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 5px 25px rgba(0,0,0,0.1); margin: 10px; border: 1px solid #eee; }
+        .bill-header { display: flex; justify-content: space-between; border-bottom: 2px solid #0052cc; padding-bottom: 15px; margin-bottom: 15px; align-items: center; }
+        .shop-title { font-size: 22px; font-weight: 800; color: #0052cc; text-transform: uppercase; letter-spacing: 0.5px; }
+        .shop-info { font-size: 10px; color: #666; font-weight: 500; margin-top: 4px; }
+        .bill-tag { background: #0052cc; color: white; padding: 4px 10px; border-radius: 4px; font-size: 10px; font-weight: bold; text-transform: uppercase; }
+        .client-box { background: #f8fafc; padding: 12px; border-radius: 8px; border-left: 4px solid #0052cc; margin-bottom: 20px; display: flex; justify-content: space-between; }
+        .client-label { font-size: 10px; color: #94a3b8; font-weight: 700; text-transform: uppercase; margin-bottom: 2px; }
+        .client-value { font-size: 16px; font-weight: 700; color: #334155; }
+        .client-sub { font-size: 12px; color: #64748b; font-weight: 600; }
+        .invoice-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .invoice-table thead th { background-color: #0052cc; color: white; text-align: left; padding: 8px; font-size: 11px; text-transform: uppercase; font-weight: bold; }
+        .invoice-table tbody td { padding: 10px 8px; border-bottom: 1px solid #f1f5f9; font-size: 13px; font-weight: 600; color: #333; }
+        .total-section { border-top: 2px dashed #cbd5e1; padding-top: 15px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .total-label { font-size: 14px; font-weight: bold; color: #64748b; }
+        .total-amount { font-size: 26px; font-weight: 900; color: #0f172a; }
+        .pro-stamp { border: 3px solid #0052cc; color: #0052cc; padding: 8px 12px; font-weight: 900; text-transform: uppercase; font-size: 12px; display: inline-block; transform: rotate(-10deg); border-radius: 6px; letter-spacing: 1px; opacity: 0.8; }
+        
+        /* Date Filter */
+        .date-filter-box { background: #f8fafc; padding: 10px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #e2e8f0; }
+        .date-input { font-size: 12px; padding: 5px; border: 1px solid #cbd5e1; border-radius: 4px; outline: none; }
+        
+        /* Call Button Animation */
+        .call-button { animation: pulse-green 2s infinite; }
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+
+        /* Debug Button */
+        .debug-btn { background: #f1f5f9; color: #334155; font-size: 10px; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #printable-area, #printable-area * { visibility: visible; }
+            #printable-area { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 0; box-shadow: none; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ==================== LOGIN SCREEN ==================== -->
+<div id="screen-login" class="screen active-screen p-8">
+    <div class="mt-10 mb-8 text-center">
+        <div class="w-20 h-20 bg-blue-600 text-white rounded-3xl flex items-center justify-center mx-auto mb-4 text-3xl shadow-xl">
+            <i class="fa-solid fa-shop"></i>
+        </div>
+        <h1 class="text-3xl font-black text-gray-800">Welcome</h1>
+        <p class="text-gray-400 text-sm">તમારા એકાઉન્ટમાં લોગિન કરો</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex mb-8">
+        <div id="tab-login-mobile" class="login-tab active" onclick="switchLoginTab('mobile')">Mobile Login</div>
+        <div id="tab-login-uid" class="login-tab" onclick="switchLoginTab('uid')">UID Login</div>
+    </div>
+
+    <!-- Mobile Login Form -->
+    <div id="form-mobile" class="block">
+        <input id="loginMobile" type="tel" placeholder="Mobile Number" class="input-box">
+        <input id="loginPass" type="password" placeholder="Password" class="input-box">
+        <button onclick="loginWithMobile()" class="w-full kb-blue text-white py-4 rounded-xl font-bold text-lg shadow-lg active:scale-95 mb-4">
+            Login
+        </button>
+        <p class="text-center text-gray-500 text-sm">
+            એકાઉન્ટ નથી? <span onclick="showScreen('signup')" class="text-blue-600 font-bold cursor-pointer">નવું બનાવો</span>
+        </p>
+    </div>
+
+    <!-- UID Login Form -->
+    <div id="form-uid" class="hidden">
+        <input id="inputUID" type="number" placeholder="6 Digit UID" class="input-box text-center tracking-widest text-2xl">
+        <button onclick="loginWithUID()" class="w-full kb-blue text-white py-4 rounded-xl font-bold text-lg shadow-lg active:scale-95">
+            UID Login
+        </button>
+        <p class="text-center text-gray-400 text-xs mt-4">
+            *જો દુકાનદારે તમને UID આપ્યો હોય તો જ આ વાપરો.
+        </p>
+    </div>
+</div>
+
+<!-- ==================== SIGNUP SCREEN ==================== -->
+<div id="screen-signup" class="screen p-8">
+    <div class="mt-10 mb-8 text-center">
+        <h1 class="text-3xl font-black text-gray-800">Create Account</h1>
+        <p class="text-gray-400 text-sm">નવું એકાઉન્ટ બનાવો</p>
+    </div>
+    
+    <div class="space-y-4">
+        <input id="regName" type="text" placeholder="Full Name" class="input-box">
+        <input id="regMobile" type="tel" placeholder="Mobile Number" class="input-box">
+        <input id="regEmail" type="email" placeholder="Email (Optional)" class="input-box">
+        <input id="regPass" type="password" placeholder="Create Password" class="input-box">
+        
+        <button onclick="registerUser()" class="w-full bg-black text-white py-4 rounded-xl font-bold text-lg shadow-lg active:scale-95">
+            Sign Up
+        </button>
+    </div>
+
+    <p class="text-center text-gray-500 text-sm mt-6">
+        પહેલેથી એકાઉન્ટ છે? <span onclick="showScreen('login')" class="text-blue-600 font-bold cursor-pointer">Login કરો</span>
+    </p>
+</div>
+
+<!-- ==================== DASHBOARD SCREEN (WITH CALL BUTTON) ==================== -->
+<div id="screen-dashboard" class="screen">
+    <header class="kb-blue text-white p-8 rounded-b-[3.5rem] shadow-2xl mb-4">
+        <div class="flex justify-between items-start mb-6">
+            <div>
+                <p class="text-[10px] font-bold uppercase tracking-[0.2em] opacity-60">નમસ્તે,</p>
+                <h2 id="dispCustName" class="text-3xl font-black italic">લોડિંગ...</h2>
+            </div>
+            <div class="flex gap-2">
+                <!-- CALL BUTTON - Direct call to shop -->
+                <button onclick="callShop()" class="bg-green-500/20 p-3 rounded-2xl active:scale-90 call-button">
+                    <i class="fa-solid fa-phone text-xl"></i>
+                </button>
+                <!-- WhatsApp Button -->
+                <button onclick="whatsappShop()" class="bg-green-600/20 p-3 rounded-2xl active:scale-90">
+                    <i class="fa-brands fa-whatsapp text-xl"></i>
+                </button>
+                <!-- Logout Button -->
+                <button onclick="logout()" class="bg-white/20 p-3 rounded-2xl active:scale-90">
+                    <i class="fa-solid fa-power-off"></i>
+                </button>
+            </div>
+        </div>
+        <div class="bg-white p-6 rounded-[2.5rem] shadow-xl text-gray-800">
+            <div class="flex justify-between items-center">
+                <div class="flex-1 border-r border-gray-100">
+                    <p class="text-[10px] font-bold text-gray-400 uppercase">બાકી લેણું</p>
+                    <p id="dispBalance" class="text-4xl font-black text-gray-900">₹0</p>
+                </div>
+                <div class="flex-1 pl-4 text-right">
+                    <p id="shopNameTag" class="text-xs font-bold text-blue-600 italic">દુકાન નામ</p>
+                    <p id="shopPhoneTag" class="text-[8px] text-gray-400 mt-1">📞 ફોન: લોડ થાય છે...</p>
+                    <button onclick="showBillScreen()" class="mt-2 text-[10px] bg-blue-50 text-blue-600 px-3 py-1 rounded-full font-bold border border-blue-100 shadow-sm flex items-center gap-1">
+                        <i class="fa-solid fa-file-invoice"></i> બિલ જુઓ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="p-6 pb-44">
+        <!-- Tabs -->
+        <div class="section-tab">
+            <button id="tabPending" class="active" onclick="switchSection('pending')">📋 બાકી</button>
+            <button id="tabShop" onclick="switchSection('shop')">🛍️ શોપિંગ</button>
+            <button id="tabOrders" onclick="switchSection('orders')">📦 ઓર્ડર</button>
+            <button id="tabHistory" onclick="switchSection('history')">📜 હિસ્ટ્રી</button>
+        </div>
+        
+        <!-- Pending Section -->
+        <div id="sectionPending" class="section-content active-section">
+            <div class="flex items-center justify-between mb-3 px-1">
+                <p class="text-[10px] text-blue-500 font-bold italic">*પેમેન્ટ માટે આઇટમ પસંદ કરો</p>
+                <p id="pendingCount" class="text-[10px] bg-red-100 text-red-600 px-2 py-1 rounded-full font-bold"></p>
+            </div>
+            <div id="pendingList" class="space-y-3"></div>
+            <div id="noPendingMsg" class="text-center py-10 text-gray-400 hidden">
+                <i class="fa-solid fa-circle-check text-4xl mb-3 text-green-300"></i>
+                <p>કોઈ બાકી ઉધાર નથી</p>
+            </div>
+        </div>
+
+        <!-- Shop Section (with call buttons on products) -->
+        <div id="sectionShop" class="section-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-gray-800">નવી ઓફર અને પ્રોડક્ટ્સ</h3>
+                <!-- Copy Number Button -->
+                <button onclick="copyShopNumber()" class="text-[10px] bg-gray-100 text-gray-600 px-2 py-1 rounded-full">
+                    <i class="fa-regular fa-copy"></i> નંબર કોપી
+                </button>
+            </div>
+            <div id="productList" class="grid grid-cols-2 gap-4"></div>
+            <div id="noProductsMsg" class="text-center py-10 text-gray-400 hidden">
+                <i class="fa-solid fa-shop text-4xl mb-3 text-gray-300"></i>
+                <p>કોઈ પ્રોડક્ટ નથી</p>
+            </div>
+        </div>
+        
+        <!-- Orders Section (with call buttons) -->
+        <div id="sectionOrders" class="section-content">
+             <div class="flex justify-between items-center mb-4">
+                 <h3 class="font-bold text-gray-800">મારા ઓર્ડર</h3>
+                 <button onclick="callShop()" class="text-[10px] bg-green-100 text-green-700 px-2 py-1 rounded-full">
+                     <i class="fa-solid fa-phone"></i> દુકાનને કોલ કરો
+                 </button>
+             </div>
+            <div id="myOrdersList" class="space-y-4"></div>
+             <div id="noOrdersMsg" class="text-center py-10 text-gray-400 hidden">
+                 <i class="fa-solid fa-box-open text-4xl mb-3 text-gray-300"></i>
+                 <p>તમે હજુ સુધી કોઈ ઓર્ડર કર્યો નથી</p>
+             </div>
+        </div>
+        
+        <!-- History Section -->
+        <div id="sectionHistory" class="section-content">
+            <div class="flex items-center justify-between mb-3 px-1">
+                <p class="text-[10px] text-gray-400 font-bold">બધા વ્યવહારો (ઉધાર + જમા)</p>
+                <p id="historyCount" class="text-[10px] bg-gray-200 text-gray-600 px-2 py-1 rounded-full font-bold"></p>
+            </div>
+            <div id="historyList" class="space-y-3"></div>
+            <div id="noHistoryMsg" class="text-center py-10 text-gray-400 hidden">
+                <i class="fa-solid fa-clock text-4xl mb-3 text-gray-300"></i>
+                <p>કોઈ વ્યવહાર નથી</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Payment Bar -->
+    <div id="payBar" class="fixed bottom-0 left-0 right-0 max-w-[450px] mx-auto p-5 bg-white/95 backdrop-blur-md border-t hidden shadow-2xl rounded-t-[3rem] z-40">
+        <div class="flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-[9px] font-bold uppercase text-gray-400 mb-1">ચૂકવવા પાત્ર રકમ</p>
+                    <div class="flex items-center gap-1">
+                        <span class="text-2xl font-black text-blue-600">₹</span>
+                        <input id="payInputAmount" type="number" class="text-3xl font-black text-blue-600 bg-transparent w-32 outline-none border-b border-blue-200 focus:border-blue-600" value="0">
+                    </div>
+                </div>
+                <button onclick="openVerifyModal()" class="text-[11px] font-bold text-blue-600 bg-blue-50 border border-blue-100 px-4 py-3 rounded-2xl">
+                    પેમેન્ટ કરો
+                </button>
+            </div>
+            <button onclick="openUPIApp()" class="w-full bg-green-600 text-white py-5 rounded-[2rem] font-bold text-lg shadow-lg flex items-center justify-center gap-3">
+                <i class="fa-solid fa-bolt-lightning text-yellow-300"></i> Pay Now
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== BILL SCREEN (WITH DATE FILTER & DEBUG) ==================== -->
+<div id="screen-bill" class="screen bg-gray-100 overflow-y-auto">
+    <div class="bg-white p-4 flex justify-between items-center shadow-sm sticky top-0 no-print z-50">
+        <button onclick="showScreen('dashboard')" class="text-gray-600 p-2">
+            <i class="fa-solid fa-arrow-left text-xl"></i>
+        </button>
+        <h2 class="font-bold text-lg">તમારું બિલ</h2>
+        <div class="flex gap-2">
+            <button onclick="testBill()" class="debug-btn">
+                <i class="fa-solid fa-bug"></i> ડિબગ
+            </button>
+            <button onclick="window.print()" class="text-blue-600 bg-blue-50 px-3 py-1 rounded-lg text-xs font-bold">
+                <i class="fa-solid fa-print"></i> Print
+            </button>
+        </div>
+    </div>
+    
+    <div class="p-4 no-print">
+        <div class="date-filter-box flex items-center gap-2 justify-between">
+            <div>
+                <label class="block text-[10px] font-bold text-gray-400">તારીખ થી</label>
+                <input type="date" id="billStartDate" class="date-input">
+            </div>
+            <div>
+                <label class="block text-[10px] font-bold text-gray-400">તારીખ સુધી</label>
+                <input type="date" id="billEndDate" class="date-input">
+            </div>
+            <button onclick="generateBill()" class="bg-blue-600 text-white p-2 rounded-lg text-xs font-bold mt-3">જુઓ</button>
+        </div>
+    </div>
+    
+    <div id="printable-area" class="p-4">
+        <!-- Bill will be injected here -->
+    </div>
+    
+    <div class="p-6 text-center no-print">
+        <button onclick="window.print()" class="w-full bg-black text-white py-4 rounded-xl font-bold shadow-lg">Download PDF</button>
+    </div>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- Checkout Modal -->
+<div id="checkoutModal" class="modal-bg fixed inset-0 hidden z-50 flex items-end justify-center overflow-y-auto">
+    <div class="bg-white w-full max-w-[450px] p-6 modal-content pb-10 relative">
+        <div class="w-12 h-1.5 bg-gray-100 rounded-full mx-auto mb-6"></div>
+        <div class="flex gap-4 mb-6 border-b pb-6">
+            <img id="checkoutImg" src="" class="w-20 h-20 rounded-xl object-cover bg-gray-100">
+            <div>
+                <h3 id="checkoutName" class="font-bold text-lg text-gray-800 leading-tight">Product</h3>
+                <p id="checkoutPrice" class="text-xl font-black text-blue-600 mt-1">₹0</p>
+            </div>
+        </div>
+        <div class="mb-4">
+            <label class="text-xs font-bold text-gray-400 uppercase">તમારું નામ</label>
+            <input id="customerName" type="text" value="" class="w-full mt-2 bg-gray-50 p-4 rounded-xl border outline-none text-sm font-bold" readonly>
+        </div>
+        <div class="mb-4">
+            <label class="text-xs font-bold text-gray-400 uppercase">મોબાઇલ નંબર</label>
+            <input id="customerMobile" type="tel" value="" placeholder="મોબાઇલ નંબર દાખલ કરો" class="w-full mt-2 bg-gray-50 p-4 rounded-xl border outline-none text-sm font-bold" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+        </div>
+        <div class="mb-4">
+            <label class="text-xs font-bold text-gray-400 uppercase">ડિલિવરી એડ્રેસ</label>
+            <div class="flex gap-2 mt-2">
+                <button onclick="getLiveLocation()" class="bg-green-50 text-green-700 px-3 rounded-xl text-xs font-bold border border-green-200 flex items-center gap-2 py-3">
+                    <i class="fa-solid fa-location-crosshairs"></i> Live
+                </button>
+                <input id="orderAddress" type="text" placeholder="તમારું સરનામું લખો..." class="flex-1 bg-gray-50 p-3 rounded-xl border outline-none text-sm font-bold">
+            </div>
+            <p id="locationStatus" class="text-[10px] text-blue-500 mt-1 italic hidden">લોકેશન મળ્યું...</p>
+            <div id="locationMap" class="mt-2 hidden">
+                <div id="mapPreview" class="h-32 bg-gray-100 rounded-xl flex items-center justify-center text-gray-400 text-xs">
+                    <i class="fa-solid fa-map-location-dot mr-1"></i> લોકેશન સિલેક્ટ કરો
+                </div>
+                <input type="hidden" id="locationLat">
+                <input type="hidden" id="locationLng">
+            </div>
+        </div>
+        <div class="mb-6">
+            <label class="text-xs font-bold text-gray-400 uppercase">પેમેન્ટ મેથડ</label>
+            <div class="grid grid-cols-2 gap-3 mt-2 mb-4">
+                <button id="btnCOD" onclick="selectPayment('COD')" class="p-3 border-2 border-blue-600 bg-blue-50 rounded-xl text-sm font-bold text-blue-700">💵 Cash</button>
+                <button id="btnOnline" onclick="selectPayment('ONLINE')" class="p-3 border-2 border-gray-100 rounded-xl text-sm font-bold text-gray-500">📱 Online UPI</button>
+            </div>
+            <div id="onlinePaySection" class="hidden bg-blue-50 p-4 rounded-xl border border-blue-100 mb-2">
+                <p class="text-xs text-center text-blue-800 font-bold mb-3">નીચેના બટન પર ક્લિક કરી પેમેન્ટ કરો અને તેનો સ્ક્રીનશોટ અપલોડ કરો.</p>
+                <button onclick="payForOrder()" class="w-full bg-green-600 text-white py-3 rounded-xl font-bold mb-4 shadow-md flex justify-center gap-2">
+                    <i class="fa-brands fa-google-pay"></i> Pay Now (UPI)
+                </button>
+                <label class="block text-xs font-bold text-gray-500 mb-2 uppercase">Payment Screenshot:</label>
+                <div class="relative">
+                    <input type="file" id="paymentScreenshot" accept="image/*" class="w-full text-xs bg-white p-2 rounded-lg border" onchange="handleScreenshot(this)">
+                </div>
+                <p id="screenshotStatus" class="text-[10px] text-green-600 mt-1 font-bold hidden">✅ Screenshot Uploaded!</p>
+            </div>
+        </div>
+        <button onclick="placeOrder()" class="w-full bg-black text-white py-4 rounded-[1.5rem] font-bold text-lg shadow-xl flex justify-center items-center gap-2">
+            ઓર્ડર કન્ફર્મ કરો <i class="fa-solid fa-arrow-right"></i>
+        </button>
+        <button onclick="closeModal('checkoutModal')" class="w-full text-gray-400 font-bold py-4 text-sm">રદ કરો</button>
+    </div>
+</div>
+
+<!-- Order Success Modal -->
+<div id="orderSuccessModal" class="modal-bg fixed inset-0 hidden z-[60] flex items-center justify-center p-6">
+    <div class="bg-white w-full max-w-[350px] rounded-[2rem] p-8 text-center shadow-2xl relative overflow-hidden">
+        <div class="w-24 h-24 bg-green-500 text-white rounded-full flex items-center justify-center mx-auto mb-6 text-4xl shadow-green-200 shadow-xl">
+            <i class="fa-solid fa-check"></i>
+        </div>
+        <h3 class="text-2xl font-black text-gray-800 mb-2">ઓર્ડર કન્ફર્મ!</h3>
+        <p class="text-gray-500 text-sm mb-6">તમારો ઓર્ડર દુકાનદારને મોકલાઈ ગયો છે.</p>
+        <button onclick="closeModal('orderSuccessModal'); switchSection('orders');" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold">
+            મારા ઓર્ડર જુઓ
+        </button>
+    </div>
+</div>
+
+<!-- Verify Payment Modal -->
+<div id="verifyModal" class="modal-bg fixed inset-0 hidden z-50 flex items-end justify-center">
+    <div class="bg-white w-full max-w-[450px] p-6 modal-content pb-8">
+        <div class="w-12 h-1.5 bg-gray-100 rounded-full mx-auto mb-6"></div>
+        <h3 class="text-xl font-black text-gray-800 mb-1 text-center">પેમેન્ટ વિગતો (Khata)</h3>
+        <p class="text-center text-blue-600 font-bold text-lg mb-2">ચૂકવવાની રકમ: ₹<span id="modalPayAmount">0</span></p>
+        <p class="text-center text-gray-400 text-xs mb-6 uppercase tracking-widest">UTR અથવા સ્ક્રીનશોટ મોકલો</p>
+        <div class="mb-4">
+            <label class="block text-xs font-bold text-gray-500 mb-2 uppercase">Screenshot Upload (Optional)</label>
+            <input type="file" id="khataScreenshot" accept="image/*" class="w-full p-2 bg-gray-50 rounded-xl border mb-1 text-sm" onchange="handleKhataScreenshot(this)">
+            <p id="khataScreenshotStatus" class="text-[10px] text-green-600 font-bold hidden text-center">✅ Screenshot Selected!</p>
+        </div>
+        <input id="utrInput" type="text" placeholder="UTR Number (Optional)" class="w-full p-4 bg-gray-50 rounded-2xl border mb-6 text-center text-lg font-bold outline-none focus:ring-2 ring-blue-100">
+        <div class="flex gap-4">
+            <button onclick="closeModal('verifyModal')" class="flex-1 py-4 text-gray-400 font-bold border rounded-2xl">રદ કરો</button>
+            <button id="sendBtn" onclick="submitUTR()" class="flex-[2] py-4 bg-black text-white rounded-2xl font-bold shadow-xl">મોકલો</button>
+        </div>
+    </div>
+</div>
+
+<!-- Success Modal -->
+<div id="successModal" class="modal-bg fixed inset-0 hidden z-50 flex items-center justify-center p-6">
+    <div class="bg-white w-full max-w-[380px] rounded-[3rem] p-10 text-center shadow-2xl">
+        <div class="w-20 h-20 bg-green-500 text-white rounded-full flex items-center justify-center mx-auto mb-6 text-3xl shadow-lg">
+            <i class="fa-solid fa-check"></i>
+        </div>
+        <h3 class="text-2xl font-black text-gray-800 mb-2">વિનંતી મોકલાઈ!</h3>
+        <button onclick="closeModal('successModal')" class="w-full kb-blue text-white py-4 rounded-2xl font-black shadow-lg">ઠીક છે</button>
+    </div>
+</div>
+
+<!-- No App Modal -->
+<div id="noAppModal" class="modal-bg fixed inset-0 hidden z-50 flex items-end justify-center">
+    <div class="bg-white w-full max-w-[450px] p-10 modal-content text-center">
+        <h3 class="text-2xl font-black text-gray-800 mb-2">પેમેન્ટ એપ નથી</h3>
+        <p class="text-gray-400 text-sm mb-8">UPI ID કોપી કરવા માંગો છો?</p>
+        <button onclick="copyUPIID()" class="w-full bg-blue-600 text-white py-4 rounded-[1.5rem] font-black shadow-lg mb-3">હા, કોપી કરો</button>
+        <button onclick="closeModal('noAppModal')" class="w-full text-gray-400 font-bold py-2">રદ</button>
+    </div>
+</div>
+
+<!-- Toast Message -->
+<div id="toast" class="fixed bottom-0 left-0 right-0 z-[100] flex justify-center p-8 pointer-events-none">
+    <div class="bg-gray-900/95 text-white px-8 py-4 rounded-2xl shadow-2xl flex items-center gap-3">
+        <i class="fa-solid fa-circle-check text-green-400"></i>
+        <span class="text-sm font-bold">UPI ID કોપી થયો!</span>
+    </div>
+</div>
+
+<script>
+// ==================== FIREBASE INITIALIZATION ====================
+const firebaseConfig = { 
+    apiKey: "AIzaSyBAoBogDfz73V9UMK2cR-S4p7JbK2rCJw0", 
+    authDomain: "khatabook-f4d0d.firebaseapp.com", 
+    databaseURL: "https://khatabook-f4d0d-default-rtdb.firebaseio.com", 
+    projectId: "khatabook-f4d0d", 
+    storageBucket: "khatabook-f4d0d.firebasestorage.app", 
+    messagingSenderId: "1051469001794", 
+    appId: "1:1051469001794:web:4819e8a78875b785ba69db" 
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// ==================== GLOBAL VARIABLES ====================
+let shopID = "my_shop_01";
+let currentCustomer = null;
+let currentCustomerUID = null;
+let shopDetails = {};
+let selectedAmount = 0;
+let finalPayAmount = 0;
+let selectedTransactions = [];
+let currentProduct = null;
+let paymentMethod = 'COD';
+let paymentScreenshotBase64 = null;
+let khataScreenshotBase64 = null;
+let currentLocation = { lat: null, lng: null, address: '' };
+
+// ==================== INITIALIZATION ====================
+window.onload = function() {
+    const savedUID = localStorage.getItem('cust_uid');
+    if(savedUID) {
+        loginWithUID(savedUID);
+    }
+}
+
+// ==================== SCREEN NAVIGATION ====================
+function switchLoginTab(type) {
+    if(type === 'mobile') {
+        document.getElementById('tab-login-mobile').classList.add('active');
+        document.getElementById('tab-login-uid').classList.remove('active');
+        document.getElementById('form-mobile').classList.remove('hidden');
+        document.getElementById('form-uid').classList.add('hidden');
+    } else {
+        document.getElementById('tab-login-uid').classList.add('active');
+        document.getElementById('tab-login-mobile').classList.remove('active');
+        document.getElementById('form-uid').classList.remove('hidden');
+        document.getElementById('form-mobile').classList.add('hidden');
+    }
+}
+
+function showScreen(screenName) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active-screen'));
+    document.getElementById('screen-' + screenName).classList.add('active-screen');
+}
+
+// ==================== AUTHENTICATION ====================
+
+// 🔐 UID LOGIN
+function loginWithUID(uid = null) {
+    const inputUID = uid || document.getElementById('inputUID').value;
+    if(!uid && inputUID.length !== 6) { 
+        alert('6 આંકડાનો UID નાખો'); 
+        return; 
+    }
+    
+    const finalUID = uid || inputUID;
+    
+    db.ref(`shops/${shopID}/customers/${finalUID}`).once('value', (snapshot) => {
+        const data = snapshot.val();
+        if(data) {
+            localStorage.setItem('cust_uid', finalUID);
+            currentCustomerUID = finalUID;
+            currentCustomer = data;
+            currentCustomer.loginType = 'uid';
+            loadShopDetails();
+        } else {
+            alert('Invalid UID. Please check with shop owner.');
+        }
+    });
+}
+
+// 📱 MOBILE LOGIN
+function loginWithMobile() {
+    const mobile = document.getElementById('loginMobile').value;
+    const pass = document.getElementById('loginPass').value;
+    if(!mobile || !pass) { alert("Mobile & Password is required"); return; }
+
+    db.ref(`shops/${shopID}/customers`).orderByChild('phone').equalTo(mobile).once('value', (snapshot) => {
+        if(snapshot.exists()) {
+            let foundUser = null; let foundUID = null;
+            snapshot.forEach(child => {
+                const userData = child.val();
+                if(userData.password === pass) { foundUser = userData; foundUID = child.key; }
+            });
+            if(foundUser) {
+                foundUser.loginType = 'mobile';
+                localStorage.setItem('cust_uid', foundUID);
+                currentCustomerUID = foundUID;
+                currentCustomer = foundUser;
+                loadShopDetails();
+            } else { alert("Incorrect Password!"); }
+        } else { alert("No account found with this number. Please Sign Up."); }
+    });
+}
+
+// 📝 REGISTER
+function registerUser() {
+    const name = document.getElementById('regName').value;
+    const mobile = document.getElementById('regMobile').value;
+    const email = document.getElementById('regEmail').value;
+    const pass = document.getElementById('regPass').value;
+    if(!name || !mobile || !pass) { alert("Please fill all details"); return; }
+    db.ref(`shops/${shopID}/customers`).orderByChild('phone').equalTo(mobile).once('value', (snapshot) => {
+        if(snapshot.exists()) { alert("This mobile number is already registered. Please Login."); } else {
+            const newUID = Math.floor(100000 + Math.random() * 900000).toString();
+            const userData = { name: name, phone: mobile, email: email || '', password: pass, balance: 0, txns: {}, registeredDate: new Date().toISOString(), loginType: 'mobile' };
+            db.ref(`shops/${shopID}/customers/${newUID}`).set(userData).then(() => {
+                alert("Account Created Successfully! Your UID: " + newUID); loginWithUID(newUID);
+            }).catch(error => { alert("Error: " + error.message); });
+        }
+    });
+}
+
+// ==================== LOAD SHOP DETAILS ====================
+function loadShopDetails() {
+    db.ref(`shops/${shopID}/details`).once('value', (s) => {
+        shopDetails = s.val() || { name: 'મારી દુકાન', upi: '', address: 'સરનામું ઉપલબ્ધ નથી', phone: '' };
+        document.getElementById('shopNameTag').innerText = shopDetails.name;
+        document.getElementById('shopPhoneTag').innerHTML = `📞 ફોન: ${shopDetails.phone || 'ઉપલબ્ધ નથી'}`;
+        renderDashboard();
+        showScreen('dashboard');
+        loadProducts();
+        loadMyOrders();
+        listenToCustomerUpdates();
+    });
+}
+
+function listenToCustomerUpdates() {
+    db.ref(`shops/${shopID}/customers/${currentCustomerUID}`).on('value', (snapshot) => {
+        const data = snapshot.val();
+        if(data) { currentCustomer = data; renderDashboard(); }
+    });
+}
+
+// ==================== RENDER DASHBOARD ====================
+function renderDashboard() {
+    const customer = currentCustomer;
+    document.getElementById('dispCustName').innerText = customer.name;
+    document.getElementById('dispBalance').innerText = "₹" + Math.abs(customer.balance || 0);
+    renderPendingSection();
+    renderHistorySection();
+}
+
+function renderPendingSection() { 
+    const customer = currentCustomer; 
+    const list = document.getElementById('pendingList'); 
+    list.innerHTML = ''; 
+    
+    if(!customer || customer.balance <= 0) {
+        document.getElementById('pendingCount').innerText = '0 બાકી';
+        document.getElementById('noPendingMsg').classList.remove('hidden'); 
+        document.getElementById('payBar').classList.add('hidden');
+        return;
+    }
+    
+    let visibleCount = 0;
+    let remainingBalanceToShow = Math.abs(customer.balance); 
+    
+    if(customer.txns) { 
+        const txnsArray = Object.values(customer.txns); 
+        const allDebits = txnsArray.filter(t => t.type === 'GIVE').reverse(); 
+        
+        for(let t of allDebits) {
+            if(remainingBalanceToShow > 0) {
+                visibleCount++;
+                const div = document.createElement('div'); 
+                div.className = `txn-card p-4 flex justify-between items-center`; 
+                div.setAttribute('data-amount', t.amount); 
+                div.onclick = function() { 
+                    this.classList.toggle('card-selected'); 
+                    const amt = parseFloat(this.getAttribute('data-amount')); 
+                    if(this.classList.contains('card-selected')) selectedAmount += amt; 
+                    else selectedAmount -= amt; 
+                    updatePayBar(); 
+                }; 
+                
+                // Format date
+                let displayDate = t.date;
+                try {
+                    const d = parseDate(t.date);
+                    if (!isNaN(d)) {
+                        displayDate = d.toLocaleDateString('gu-IN');
+                    }
+                } catch (e) {}
+                
+                div.innerHTML = `
+                    <div class="flex-1">
+                        <p class="text-[10px] font-bold text-gray-400">${displayDate}</p>
+                        <p class="text-sm font-bold text-gray-800">${t.note || 'બાકી'}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xl font-black text-red-600">₹${t.amount}</p>
+                    </div>
+                `; 
+                list.appendChild(div);
+                remainingBalanceToShow -= parseFloat(t.amount);
+            } else { break; }
+        }
+    } 
+    
+    document.getElementById('pendingCount').innerText = visibleCount + ' બાકી'; 
+    
+    if(visibleCount === 0) { 
+        document.getElementById('noPendingMsg').classList.remove('hidden'); 
+        document.getElementById('payBar').classList.add('hidden'); 
+    } else { 
+        document.getElementById('noPendingMsg').classList.add('hidden'); 
+    }
+}
+
+function renderHistorySection() { 
+    const customer = currentCustomer; 
+    const list = document.getElementById('historyList'); 
+    list.innerHTML = ''; 
+    
+    if(customer && customer.txns) { 
+        const txnsArray = Object.values(customer.txns).reverse(); 
+        document.getElementById('historyCount').innerText = txnsArray.length + ' વ્યવહાર'; 
+        
+        txnsArray.forEach((t) => { 
+            const div = document.createElement('div'); 
+            div.className = `history-card p-4 flex justify-between items-center`; 
+            const isGive = t.type === 'GIVE'; 
+            
+            // Format date
+            let displayDate = t.date;
+            try {
+                const d = parseDate(t.date);
+                if (!isNaN(d)) {
+                    displayDate = d.toLocaleDateString('gu-IN');
+                }
+            } catch (e) {}
+            
+            div.innerHTML = `
+                <div class="flex-1">
+                    <p class="text-[10px] font-bold text-gray-400">${displayDate}</p>
+                    <p class="text-sm font-bold text-gray-800">${t.note || 'વિગત નથી'}</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-xl font-black ${isGive ? 'text-red-600' : 'text-green-600'}">
+                        ${isGive ? '−' : '+'} ₹${t.amount}
+                    </p>
+                </div>
+            `; 
+            list.appendChild(div); 
+        }); 
+        document.getElementById('noHistoryMsg').classList.add('hidden'); 
+    } else { 
+        document.getElementById('noHistoryMsg').classList.remove('hidden'); 
+    } 
+}
+
+// ==================== PRODUCTS ====================
+function loadProducts() { 
+    db.ref(`shops/${shopID}/products`).on('value', (snapshot) => { 
+        const products = snapshot.val(); 
+        const list = document.getElementById('productList'); 
+        list.innerHTML = ''; 
+        if(products) { 
+            document.getElementById('noProductsMsg').classList.add('hidden'); 
+            Object.keys(products).forEach(key => { 
+                const p = products[key]; 
+                const isOutOfStock = p.inStock === false; 
+                const div = document.createElement('div'); 
+                div.className = "product-card"; 
+                
+                let stockOverlay = ''; 
+                let btnState = `onclick="openCheckout('${key}', '${p.name.replace(/'/g, "\\'")}', ${p.price}, '${p.image}')" class="w-full mt-3 bg-blue-600 text-white text-xs font-bold py-2 rounded-lg active:scale-95 transition"`; 
+                let btnText = "Buy Now"; 
+                
+                if (isOutOfStock) { 
+                    stockOverlay = `<div class="out-of-stock-overlay"><div class="out-of-stock-badge">OUT OF STOCK</div></div>`; 
+                    btnState = `disabled class="w-full mt-3 bg-gray-300 text-gray-500 text-xs font-bold py-2 rounded-lg cursor-not-allowed"`; 
+                    btnText = "Out of Stock"; 
+                } 
+                
+                // Product card with CALL button next to price
+                div.innerHTML = `
+                    <div class="relative">
+                        <img src="${p.image || 'https://via.placeholder.com/150'}" class="product-img">
+                        <div class="absolute bottom-2 left-2 bg-white/90 backdrop-blur text-[10px] font-bold px-2 py-1 rounded-md">⭐ Best Seller</div>
+                        ${stockOverlay}
+                    </div>
+                    <div class="p-3">
+                        <h4 class="font-bold text-gray-800 text-sm truncate">${p.name}</h4>
+                        <div class="flex justify-between items-center mt-2">
+                            <p class="text-lg font-black text-gray-900">₹${p.price}</p>
+                            <!-- CALL BUTTON on each product -->
+                            <button onclick="callShop('${p.name.replace(/'/g, "\\'")}')" class="bg-green-100 text-green-700 p-2 rounded-full hover:bg-green-200 transition">
+                                <i class="fa-solid fa-phone"></i>
+                            </button>
+                        </div>
+                        <button ${btnState}>${btnText}</button>
+                    </div>
+                `; 
+                list.appendChild(div); 
+            }); 
+        } else { 
+            document.getElementById('noProductsMsg').classList.remove('hidden'); 
+        } 
+    }); 
+}
+
+// ==================== CHECKOUT ====================
+function openCheckout(id, name, price, img) { 
+    currentProduct = { id, name, price, img }; 
+    document.getElementById('checkoutName').innerText = name; 
+    document.getElementById('checkoutPrice').innerText = "₹" + price; 
+    document.getElementById('checkoutImg').src = img || 'https://via.placeholder.com/150'; 
+    document.getElementById('customerName').value = currentCustomer.name || ''; 
+    document.getElementById('customerMobile').value = currentCustomer.phone || ''; 
+    document.getElementById('orderAddress').value = ""; 
+    document.getElementById('locationStatus').classList.add('hidden'); 
+    document.getElementById('locationMap').classList.add('hidden'); 
+    document.getElementById('paymentScreenshot').value = ""; 
+    paymentScreenshotBase64 = null; 
+    document.getElementById('screenshotStatus').classList.add('hidden'); 
+    selectPayment('COD'); 
+    showModal('checkoutModal'); 
+}
+
+// ==================== LOCATION ====================
+function getLiveLocation() { 
+    const status = document.getElementById('locationStatus'); 
+    const addrInput = document.getElementById('orderAddress'); 
+    
+    if(!navigator.geolocation) { 
+        alert("તમારા બ્રાઉઝરમાં લોકેશન સપોર્ટ નથી."); 
+        return; 
+    } 
+    
+    status.innerText = "લોકેશન શોધે છે..."; 
+    status.classList.remove('hidden'); 
+    
+    navigator.geolocation.getCurrentPosition(
+        (position) => { 
+            const lat = position.coords.latitude; 
+            const lng = position.coords.longitude; 
+            currentLocation.lat = lat; 
+            currentLocation.lng = lng; 
+            
+            fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`)
+                .then(response => response.json())
+                .then(data => { 
+                    const address = data.display_name || `${lat}, ${lng}`; 
+                    addrInput.value = address; 
+                    currentLocation.address = address; 
+                    status.innerText = "✅ લોકેશન મળ્યું!"; 
+                    status.classList.replace('text-blue-500', 'text-green-600'); 
+                    showMapPreview(lat, lng); 
+                })
+                .catch(() => { 
+                    addrInput.value = `${lat}, ${lng}`; 
+                    currentLocation.address = `${lat}, ${lng}`; 
+                    status.innerText = "⚠️ એડ્રેસ ન મળ્યું, મેન્યુઅલી લખો."; 
+                }); 
+        }, 
+        (error) => { 
+            alert("લોકેશન પરમિશન આપો અથવા એડ્રેસ લખો."); 
+            status.innerText = "❌ લોકેશન નિષ્ફળ."; 
+        }, 
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    ); 
+}
+
+function showMapPreview(lat, lng) {
+    const mapDiv = document.getElementById('locationMap'); 
+    const mapPreview = document.getElementById('mapPreview'); 
+    const mapUrl = `https://staticmap.openstreetmap.de/staticmap.php?center=${lat},${lng}&zoom=15&size=400x200&maptype=roadmap&markers=${lat},${lng},lightblue`;
+    mapPreview.innerHTML = `<img src="${mapUrl}" alt="Location Map" class="w-full h-full object-cover rounded-xl">`; 
+    mapDiv.classList.remove('hidden'); 
+    document.getElementById('locationLat').value = lat; 
+    document.getElementById('locationLng').value = lng;
+}
+
+// ==================== PAYMENT ====================
+function selectPayment(mode) { 
+    paymentMethod = mode; 
+    const btnCOD = document.getElementById('btnCOD'); 
+    const btnOnline = document.getElementById('btnOnline'); 
+    const onlineSection = document.getElementById('onlinePaySection'); 
+    
+    if(mode === 'COD') { 
+        btnCOD.className = "p-3 border-2 border-blue-600 bg-blue-50 rounded-xl text-sm font-bold text-blue-700"; 
+        btnOnline.className = "p-3 border-2 border-gray-100 rounded-xl text-sm font-bold text-gray-500"; 
+        onlineSection.classList.add('hidden'); 
+    } else { 
+        btnOnline.className = "p-3 border-2 border-blue-600 bg-blue-50 rounded-xl text-sm font-bold text-blue-700"; 
+        btnCOD.className = "p-3 border-2 border-gray-100 rounded-xl text-sm font-bold text-gray-500"; 
+        onlineSection.classList.remove('hidden'); 
+    } 
+}
+
+function payForOrder() { 
+    if(!shopDetails.upi) { 
+        alert('દુકાનનો UPI ID ઉપલબ્ધ નથી'); 
+        return; 
+    } 
+    const upiUrl = `upi://pay?pa=${shopDetails.upi}&pn=${encodeURIComponent(shopDetails.name)}&am=${currentProduct.price}&cu=INR&tn=OrderPayment`; 
+    window.location.href = upiUrl; 
+    setTimeout(() => { showModal('noAppModal'); }, 800); 
+}
+
+function handleScreenshot(input) { 
+    if (input.files && input.files[0]) { 
+        const reader = new FileReader(); 
+        reader.onload = function(e) { 
+            paymentScreenshotBase64 = e.target.result; 
+            document.getElementById('screenshotStatus').classList.remove('hidden'); 
+        }; 
+        reader.readAsDataURL(input.files[0]); 
+    } 
+}
+
+// ==================== PLACE ORDER ====================
+function placeOrder() { 
+    const address = document.getElementById('orderAddress').value; 
+    const customerName = document.getElementById('customerName').value; 
+    const customerMobile = document.getElementById('customerMobile').value; 
+    const locationLat = document.getElementById('locationLat').value; 
+    const locationLng = document.getElementById('locationLng').value;
+    
+    if(!address) { 
+        alert("કૃપા કરીને એડ્રેસ લખો."); 
+        return; 
+    } 
+    
+    if(!customerMobile || customerMobile.length < 10) { 
+        alert("કૃપા કરીને સાચો મોબાઇલ નંબર લખો (10 આંકડા)."); 
+        return; 
+    } 
+    
+    if(paymentMethod === 'ONLINE' && !paymentScreenshotBase64) { 
+        alert("ઓનલાઇન પેમેન્ટનો સ્ક્રીનશોટ અપલોડ કરો."); 
+        return; 
+    } 
+    
+    const uid = localStorage.getItem('cust_uid'); 
+    const orderData = { 
+        custUID: uid, 
+        custName: customerName, 
+        custPhone: customerMobile, 
+        productName: currentProduct.name, 
+        price: currentProduct.price, 
+        image: currentProduct.img, 
+        address: address, 
+        location: locationLat && locationLng ? { lat: locationLat, lng: locationLng } : null, 
+        paymentMode: paymentMethod, 
+        paymentScreenshot: paymentScreenshotBase64 || '', 
+        status: 'pending', 
+        date: new Date().toLocaleString('gu-IN'), 
+        orderType: 'online' 
+    }; 
+    
+    db.ref(`shops/${shopID}/orders`).push(orderData).then(() => { 
+        closeModal('checkoutModal'); 
+        showModal('orderSuccessModal'); 
+    }).catch(error => { 
+        alert("Error: " + error.message); 
+    }); 
+}
+
+// ==================== LOAD MY ORDERS (WITH CALL BUTTON) ====================
+function loadMyOrders() { 
+    const uid = localStorage.getItem('cust_uid'); 
+    db.ref(`shops/${shopID}/orders`).orderByChild('custUID').equalTo(uid).on('value', (snapshot) => { 
+        const orders = snapshot.val(); 
+        const list = document.getElementById('myOrdersList'); 
+        list.innerHTML = ''; 
+        
+        if(orders) { 
+            document.getElementById('noOrdersMsg').classList.add('hidden'); 
+            const ordersArr = Object.values(orders).reverse(); 
+            
+            ordersArr.forEach(o => { 
+                let badgeClass = 'status-pending'; 
+                let statusGuj = 'ઓર્ડર પેન્ડિંગ'; 
+                
+                if(o.status === 'accepted') { 
+                    badgeClass = 'status-accepted'; 
+                    statusGuj = 'ઓર્ડર સ્વીકારાયો'; 
+                } 
+                if(o.status === 'shipped') { 
+                    badgeClass = 'status-shipped'; 
+                    statusGuj = 'શિપિંગમાં છે'; 
+                } 
+                if(o.status === 'delivered') { 
+                    badgeClass = 'status-delivered'; 
+                    statusGuj = 'ડિલિવરી થઈ ગઈ'; 
+                } 
+                
+                // Format date
+                let orderDate = o.date;
+                try {
+                    const d = parseDate(o.date);
+                    if (!isNaN(d)) {
+                        orderDate = d.toLocaleDateString('gu-IN');
+                    }
+                } catch (e) {}
+                
+                const div = document.createElement('div'); 
+                div.className = "bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex gap-4 relative"; 
+                div.innerHTML = `
+                    <img src="${o.image || 'https://via.placeholder.com/100'}" class="w-16 h-16 rounded-lg object-cover bg-gray-50">
+                    <div class="flex-1">
+                        <div class="flex justify-between items-start">
+                            <h4 class="font-bold text-gray-800 text-sm">${o.productName}</h4>
+                            <span class="status-badge ${badgeClass}">${statusGuj}</span>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-1 line-clamp-1">${o.address}</p>
+                        <div class="flex justify-between items-end mt-2">
+                            <p class="text-sm font-black text-gray-800">₹${o.price}</p>
+                            <p class="text-[10px] text-gray-400 font-bold">${o.paymentMode}</p>
+                        </div>
+                        <p class="text-[8px] text-gray-300 mt-1">${orderDate}</p>
+                        <!-- CALL BUTTON on each order -->
+                        <button onclick="callShop('${o.productName.replace(/'/g, "\\'")}')" class="absolute bottom-4 right-4 bg-green-500 text-white p-2 rounded-full w-8 h-8 flex items-center justify-center shadow-lg hover:bg-green-600 transition">
+                            <i class="fa-solid fa-phone text-xs"></i>
+                        </button>
+                    </div>
+                `; 
+                list.appendChild(div); 
+            }); 
+        } else { 
+            document.getElementById('noOrdersMsg').classList.remove('hidden'); 
+        } 
+    }); 
+}
+
+// ==================== SECTION SWITCHING ====================
+function switchSection(section) { 
+    document.querySelectorAll('.section-tab button').forEach(b => b.classList.remove('active')); 
+    document.querySelectorAll('.section-content').forEach(c => c.classList.remove('active-section')); 
+    
+    if(section === 'pending') { 
+        document.getElementById('tabPending').classList.add('active'); 
+        document.getElementById('sectionPending').classList.add('active-section'); 
+    } else if(section === 'history') { 
+        document.getElementById('tabHistory').classList.add('active'); 
+        document.getElementById('sectionHistory').classList.add('active-section'); 
+    } else if(section === 'shop') { 
+        document.getElementById('tabShop').classList.add('active'); 
+        document.getElementById('sectionShop').classList.add('active-section'); 
+    } else if(section === 'orders') { 
+        document.getElementById('tabOrders').classList.add('active'); 
+        document.getElementById('sectionOrders').classList.add('active-section'); 
+    } 
+}
+
+// ==================== PAYMENT BAR ====================
+function updatePayBar() { 
+    const bar = document.getElementById('payBar'); 
+    const payInput = document.getElementById('payInputAmount'); 
+    const balance = Math.abs(currentCustomer?.balance || 0); 
+    let autoAmount = selectedAmount; 
+    
+    if (selectedAmount > balance && balance > 0) { 
+        autoAmount = balance; 
+    } 
+    
+    payInput.value = autoAmount; 
+    
+    if(selectedAmount > 0) bar.classList.remove('hidden'); 
+    else bar.classList.add('hidden'); 
+}
+
+function openUPIApp() { 
+    if(!shopDetails.upi) { 
+        alert('દુકાનનો UPI ID ઉપલબ્ધ નથી'); 
+        return; 
+    } 
+    
+    const amountToPay = document.getElementById('payInputAmount').value; 
+    
+    if(!amountToPay || amountToPay <= 0) { 
+        alert('રકમ લખો'); 
+        return; 
+    } 
+    
+    window.location.href = `upi://pay?pa=${shopDetails.upi}&pn=${encodeURIComponent(shopDetails.name)}&am=${amountToPay}&cu=INR`; 
+    setTimeout(() => { showModal('noAppModal'); }, 800); 
+}
+
+function copyUPIID() { 
+    if(!shopDetails.upi) return; 
+    navigator.clipboard.writeText(shopDetails.upi); 
+    handleCopySuccess(); 
+}
+
+function handleCopySuccess() { 
+    closeModal('noAppModal'); 
+    const toast = document.getElementById('toast'); 
+    toast.classList.add('toast-active'); 
+    setTimeout(() => toast.classList.remove('toast-active'), 2000); 
+}
+
+function handleKhataScreenshot(input) { 
+    if (input.files && input.files[0]) { 
+        const reader = new FileReader(); 
+        reader.onload = function(e) { 
+            khataScreenshotBase64 = e.target.result; 
+            document.getElementById('khataScreenshotStatus').classList.remove('hidden'); 
+        }; 
+        reader.readAsDataURL(input.files[0]); 
+    } 
+}
+
+function submitUTR() { 
+    const utr = document.getElementById('utrInput').value; 
+    const amountToPay = document.getElementById('payInputAmount').value; 
+    const btn = document.getElementById('sendBtn'); 
+    
+    if(!amountToPay || amountToPay <= 0) { 
+        if(finalPayAmount > 0) {} else { 
+            alert('રકમ બરાબર નથી.'); 
+            return; 
+        } 
+    } else { 
+        finalPayAmount = amountToPay; 
+    } 
+    
+    if((!utr || utr.length < 3) && !khataScreenshotBase64) { 
+        alert('પેમેન્ટનો UTR નંબર લખો અથવા સ્ક્રીનશોટ અપલોડ કરો.'); 
+        return; 
+    } 
+    
+    btn.innerText = "મોકલાઈ રહ્યું છે..."; 
+    btn.disabled = true; 
+    
+    db.ref(`shops/${shopID}/notifications`).push({ 
+        custName: currentCustomer.name, 
+        uid: localStorage.getItem('cust_uid'), 
+        amount: finalPayAmount, 
+        txnID: utr || 'Screenshot', 
+        screenshot: khataScreenshotBase64 || '', 
+        date: new Date().toLocaleString('gu-IN'), 
+        status: 'pending' 
+    }).then(() => { 
+        closeModal('verifyModal'); 
+        document.getElementById('utrInput').value = ''; 
+        document.getElementById('khataScreenshot').value = ''; 
+        khataScreenshotBase64 = null; 
+        document.getElementById('khataScreenshotStatus').classList.add('hidden'); 
+        btn.innerText = "મોકલો"; 
+        btn.disabled = false; 
+        selectedTransactions = []; 
+        selectedAmount = 0; 
+        updatePayBar(); 
+        showModal('successModal'); 
+    }).catch(error => { 
+        alert("Error: " + error.message); 
+        btn.innerText = "મોકલો"; 
+        btn.disabled = false; 
+    }); 
+}
+
+function openVerifyModal() { 
+    const amountInput = document.getElementById('payInputAmount').value; 
+    
+    if(amountInput && amountInput > 0) { 
+        finalPayAmount = amountInput; 
+    } else if (selectedAmount > 0) { 
+        finalPayAmount = selectedAmount; 
+    } else { 
+        alert('પહેલા ટ્રાન્ઝેક્શન પસંદ કરો અથવા રકમ લખો'); 
+        return; 
+    } 
+    
+    document.getElementById('modalPayAmount').innerText = finalPayAmount; 
+    showModal('verifyModal'); 
+}
+
+// ==================== MODAL FUNCTIONS ====================
+function showModal(id) { 
+    document.getElementById(id).classList.remove('hidden'); 
+}
+
+function closeModal(id) { 
+    document.getElementById(id).classList.add('hidden'); 
+}
+
+function logout() { 
+    localStorage.removeItem('cust_uid'); 
+    location.reload(); 
+}
+
+// ==================== CALL & CONTACT FUNCTIONS ====================
+
+// 📞 Direct call to shop
+function callShop(productName = '') {
+    const shopPhone = shopDetails.phone;
+    
+    if (!shopPhone) {
+        alert('દુકાનનો ફોન નંબર ઉપલબ્ધ નથી');
+        return;
+    }
+    
+    // Open phone app
+    window.location.href = `tel:${shopPhone}`;
+    
+    // Log call (optional)
+    logCall(productName);
+}
+
+// 💬 WhatsApp message to shop
+function whatsappShop(productName = '') {
+    const shopPhone = shopDetails.phone;
+    
+    if (!shopPhone) {
+        alert('દુકાનનો ફોન નંબર ઉપલબ્ધ નથી');
+        return;
+    }
+    
+    const customerName = currentCustomer?.name || 'ગ્રાહક';
+    let message = `નમસ્તે, હું ${customerName} છું.`;
+    
+    if (productName) {
+        message += ` મને ${productName} વિશે પૂછવું છે.`;
+    }
+    
+    window.open(`https://wa.me/91${shopPhone}?text=${encodeURIComponent(message)}`, '_blank');
+}
+
+// 📋 Copy shop number to clipboard
+function copyShopNumber() {
+    const shopPhone = shopDetails.phone;
+    
+    if (!shopPhone) {
+        alert('દુકાનનો ફોન નંબર ઉપલબ્ધ નથી');
+        return;
+    }
+    
+    navigator.clipboard.writeText(shopPhone).then(() => {
+        showToast('નંબર કોપી થયો!');
+    });
+}
+
+// Log call (optional - can be stored in Firebase)
+function logCall(productName = '') {
+    if (!currentCustomerUID) return;
+    
+    const callData = {
+        customerUID: currentCustomerUID,
+        customerName: currentCustomer?.name,
+        productName: productName,
+        timestamp: new Date().toISOString(),
+        type: 'call'
+    };
+    
+    // Optional: Store in Firebase
+    // db.ref(`shops/${shopID}/callLogs`).push(callData);
+}
+
+// Show custom toast message
+function showToast(message) {
+    const toast = document.getElementById('toast');
+    toast.querySelector('span').innerText = message;
+    toast.classList.add('toast-active');
+    setTimeout(() => toast.classList.remove('toast-active'), 2000);
+}
+
+// ==================== FIXED DATE PARSING FUNCTION ====================
+function parseDate(dateStr) {
+    if (!dateStr) return new Date(0);
+    
+    try {
+        // Remove time part and clean up
+        let datePart = dateStr.split(',')[0].trim();
+        
+        // Convert Bengali/Arabic numerals to English
+        const bengaliMap = {
+            '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4',
+            '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9'
+        };
+        
+        // Replace Bengali numerals
+        datePart = datePart.replace(/[০-৯]/g, match => bengaliMap[match]);
+        
+        // Also replace any other non-English numerals (Arabic, etc.)
+        const arabicMap = {
+            '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4',
+            '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9'
+        };
+        datePart = datePart.replace(/[٠-٩]/g, match => arabicMap[match]);
+        
+        // Now parse DD/MM/YYYY format
+        const parts = datePart.split('/');
+        if (parts.length === 3) {
+            const day = parseInt(parts[0], 10);
+            const month = parseInt(parts[1], 10) - 1; // Month is 0-indexed
+            const year = parseInt(parts[2], 10);
+            
+            if (!isNaN(day) && !isNaN(month) && !isNaN(year)) {
+                return new Date(year, month, day);
+            }
+        }
+        
+        // Fallback: try direct parsing
+        const fallbackDate = new Date(dateStr);
+        if (!isNaN(fallbackDate)) return fallbackDate;
+        
+        return new Date(0); // Default to epoch if all fails
+    } catch (e) {
+        console.error('Date parse error:', e);
+        return new Date(0);
+    }
+}
+
+// ==================== FIXED BILL GENERATION ====================
+function generateBill() {
+    const c = currentCustomer;
+    if (!c) {
+        alert('ગ્રાહક માહિતી ઉપલબ્ધ નથી');
+        return;
+    }
+
+    const startVal = document.getElementById('billStartDate').value;
+    const endVal = document.getElementById('billEndDate').value;
+    
+    const startDate = startVal ? new Date(startVal) : new Date(0);
+    const endDate = endVal ? new Date(endVal) : new Date();
+    endDate.setHours(23, 59, 59, 999);
+
+    console.log('📅 Date Range:', startDate.toLocaleDateString(), 'to', endDate.toLocaleDateString());
+
+    let tableRows = '';
+    let periodDebit = 0;  // GIVE (ઉધાર)
+    let periodCredit = 0;  // GET (જમા)
+    let openingBalance = 0;
+    let transactionCount = 0;
+    let allTxns = [];
+    
+    // Get all transactions
+    if (c.txns) {
+        allTxns = Object.values(c.txns);
+        console.log('📊 Total transactions:', allTxns.length);
+    }
+
+    // Sort transactions by date
+    const sortedTxns = [...allTxns].sort((a, b) => {
+        const dateA = parseDate(a.date);
+        const dateB = parseDate(b.date);
+        return dateA - dateB;
+    });
+
+    // Calculate opening balance and filter period transactions
+    sortedTxns.forEach(t => {
+        const tDate = parseDate(t.date);
+        const amount = parseFloat(t.amount);
+        const isGive = t.type === 'GIVE';
+        
+        if (tDate < startDate) {
+            // Before selected period
+            if (isGive) openingBalance += amount;
+            else openingBalance -= amount;
+        } else if (tDate >= startDate && tDate <= endDate) {
+            // In selected period
+            transactionCount++;
+            if (isGive) periodDebit += amount;
+            else periodCredit += amount;
+
+            // Format date for display
+            let displayDate = t.date.split(',')[0];
+            try {
+                const d = new Date(tDate);
+                if (!isNaN(d)) {
+                    displayDate = d.toLocaleDateString('gu-IN');
+                }
+            } catch (e) {}
+
+            tableRows += `
+                <tr>
+                    <td>${displayDate}<br><span style="font-size:10px; color:#888;">${t.note || 'વ્યવહાર'}</span></td>
+                    <td style="text-align:right; color:#ef4444;">${isGive ? '₹' + amount : '-'}</td>
+                    <td style="text-align:right; color:#22c55e;">${!isGive ? '₹' + amount : '-'}</td>
+                </tr>
+            `;
+        }
+    });
+
+    const closingBalance = openingBalance + periodDebit - periodCredit;
+    const dateNow = new Date().toLocaleString('gu-IN', { hour12: true });
+
+    console.log('📈 Summary:', {
+        openingBalance,
+        periodDebit,
+        periodCredit,
+        closingBalance,
+        transactionCount
+    });
+
+    // If no transactions in period, show message
+    if (transactionCount === 0) {
+        tableRows = '<tr><td colspan="3" style="text-align:center; padding:20px; color:#aaa;">આ સમયગાળામાં કોઈ વ્યવહાર નથી</td></tr>';
+    }
+
+    const billHTML = `
+        <div class="bill-paper">
+            <div class="bill-header">
+                <div>
+                    <div class="shop-title">${shopDetails.name || 'દુકાન'}</div>
+                    <div class="shop-info">${shopDetails.address || ''}</div>
+                    <div class="shop-info">📞 ${shopDetails.phone || ''}</div>
+                </div>
+                <div class="bill-tag">સ્ટેટમેન્ટ</div>
+            </div>
+
+            <div class="client-box">
+                <div>
+                    <div class="client-label">ગ્રાહક</div>
+                    <div class="client-value">${c.name}</div>
+                    <div class="client-sub">📞 ${c.phone || 'નંબર નથી'}</div>
+                </div>
+                <div style="text-align:right;">
+                    <div class="client-label">તારીખ</div>
+                    <div class="client-value" style="font-size:12px">${dateNow.split(',')[0]}</div>
+                    <div class="client-sub">${startVal ? new Date(startVal).toLocaleDateString('gu-IN') : 'શરૂ'} થી ${endVal ? new Date(endVal).toLocaleDateString('gu-IN') : 'આજ'}</div>
+                </div>
+            </div>
+
+            <table class="invoice-table">
+                <thead>
+                    <tr>
+                        <th style="border-top-left-radius: 6px; border-bottom-left-radius: 6px;">વિગત</th>
+                        <th style="text-align:right;">ઉધાર (-)</th>
+                        <th style="text-align:right; border-top-right-radius: 6px; border-bottom-right-radius: 6px;">જમા (+)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="background:#f0f9ff; font-weight:bold;">
+                        <td>આગળ બાકી (ઓપનિંગ)</td>
+                        <td style="text-align:right;">-</td>
+                        <td style="text-align:right;">₹${openingBalance.toFixed(2)}</td>
+                    </tr>
+                    ${tableRows}
+                </tbody>
+            </table>
+
+            <div class="total-section">
+                <div class="total-label">કુલ બાકી (ક્લોઝિંગ)</div>
+                <div class="total-amount">₹${closingBalance.toFixed(2)}</div>
+            </div>
+
+            <div style="margin-top:30px; display:flex; justify-content:space-between; align-items:flex-end;">
+                <div style="font-size:8px; color:#cbd5e1;">જનરેટેડ<br>ડિજિટલ ખાતા પ્રો</div>
+                <div class="pro-stamp">
+                    VERIFIED<br>
+                    <span style="font-size:9px">${shopDetails.name ? shopDetails.name.substring(0,10) : 'દુકાન'}</span>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.getElementById('printable-area').innerHTML = billHTML;
+    
+    // Show alert if no transactions
+    if (transactionCount === 0) {
+        alert('❌ આ તારીખ વચ્ચે કોઈ વ્યવહાર નથી');
+    } else {
+        console.log(`✅ ${transactionCount} વ્યવહારો બતાવ્યા`);
+    }
+}
+
+// ==================== DEBUG FUNCTION ====================
+function testBill() {
+    console.log('================ DEBUG INFO ================');
+    console.log('👤 Customer:', currentCustomer);
+    console.log('🏪 Shop:', shopDetails);
+    console.log('📝 Transactions:', currentCustomer?.txns);
+    
+    if (currentCustomer?.txns) {
+        const txns = Object.values(currentCustomer.txns);
+        console.log('📊 Transaction count:', txns.length);
+        
+        txns.forEach((t, i) => {
+            const parsed = parseDate(t.date);
+            console.log(`${i+1}. "${t.date}" ->`, parsed.toLocaleDateString(), 'Type:', t.type, 'Amount:', t.amount);
+        });
+    }
+    
+    console.log('============================================');
+    generateBill();
+}
+
+// ==================== SHOW BILL SCREEN ====================
+function showBillScreen() {
+    // Set default dates (Current Month)
+    const now = new Date();
+    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+    
+    document.getElementById('billStartDate').valueAsDate = firstDay;
+    document.getElementById('billEndDate').valueAsDate = now;
+    
+    generateBill(); // Generate initial view
+    showScreen('bill');
+}
+</script>
+</body>
+</html>
+<script>(function(s){s.dataset.zone='10639831',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
